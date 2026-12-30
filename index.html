@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAHRUS GOAT</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ff9ecb 0%, #ff5fa2 50%, #ff2e88 100%);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #fff;
+    text-align: center;
+    padding: 1rem;
+  }
+  h1 {
+    font-size: clamp(3rem, 10vw, 6rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+    animation: pop 0.6s ease;
+  }
+  @keyframes pop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .subtitle { margin-top: 0.5rem; font-size: 1.25rem; opacity: 0.95; }
+  #cheeky {
+    margin-top: 1.5rem;
+    min-height: 1.5em;
+    font-size: 1.1rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.25);
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  #cheeky.show { opacity: 1; }
+  .stage {
+    position: relative;
+    margin-top: 2rem;
+    width: min(90vw, 600px);
+    height: 220px;
+  }
+  .btn {
+    font-size: 1.4rem;
+    font-weight: 800;
+    padding: 1rem 3rem;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, color 0.3s;
+  }
+  .btn:active { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2); }
+  #yes { background: #fff; color: #d6006e; position: absolute; left: 0; bottom: 0; }
+  #no { background: #2b2b2b; color: #fff; position: absolute; right: 0; bottom: 0; }
+  #result {
+    margin-top: 2rem;
+    font-size: 2rem;
+    font-weight: 900;
+    display: none;
+    animation: pop 0.6s ease;
+  }
+</style>
+</head>
+<body>
+  <h1>MAHRUS GOAT</h1>
+  <p class="subtitle">Do you agree that MAHRUS GOAT is the GOAT?</p>
+  <p id="cheeky"></p>
+  <div class="stage">
+    <button id="yes" class="btn">Yes</button>
+    <button id="no" class="btn">No</button>
+  </div>
+  <p id="result"></p>
+
+<script>
+  const stage = document.querySelector(".stage");
+  const yesBtn = document.getElementById("yes");
+  const noBtn = document.getElementById("no");
+  const cheeky = document.getElementById("cheeky");
+  const result = document.getElementById("result");
+
+  const taunts = [
+    "Are you sure? No? 😏",
+    "Too slow! 😉",
+    "You can't catch me!",
+    "MAHRUS GOAT deserves a yes!",
+    "Nice try, nope!",
+    "Last chance to say no…"
+  ];
+  const FINAL_LINE = "OK fine… it's YES 😄";
+  let dodges = 0;
+  let relocated = false;
+
+  function showCheeky(text) {
+    cheeky.textContent = text;
+    cheeky.classList.add("show");
+  }
+
+  function win() {
+    result.textContent = "MAHRUS GOAT CONFIRMED 🐐✅";
+    result.style.display = "block";
+    cheeky.classList.remove("show");
+  }
+
+  function transformToYes() {
+    noBtn.dataset.done = "1";
+    noBtn.textContent = "Yes";
+    noBtn.style.background = "#fff";
+    noBtn.style.color = "#d6006e";
+    noBtn.style.left = "50%";
+    noBtn.style.top = "0";
+    noBtn.style.right = "auto";
+    noBtn.style.bottom = "auto";
+    noBtn.style.transform = "translateX(-50%)";
+    showCheeky(FINAL_LINE);
+  }
+
+  function dodge(e) {
+    if (e) e.preventDefault();
+    if (noBtn.dataset.done) return;
+    dodges++;
+    if (dodges > taunts.length) {
+      transformToYes();
+      return;
+    }
+    showCheeky(taunts[dodges - 1]);
+    if (!relocated) {
+      relocated = true;
+      noBtn.style.left = "0";
+      noBtn.style.top = "0";
+      noBtn.style.right = "auto";
+      noBtn.style.bottom = "auto";
+    }
+    const maxX = stage.clientWidth - noBtn.offsetWidth;
+    const maxY = stage.clientHeight - noBtn.offsetHeight;
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+    noBtn.style.transform = "translate(" + x + "px, " + y + "px)";
+  }
+
+  yesBtn.addEventListener("click", win);
+  noBtn.addEventListener("mouseenter", dodge);
+  noBtn.addEventListener("touchstart", dodge);
+  noBtn.addEventListener("click", function () {
+    if (noBtn.dataset.done) win();
+    else dodge();
+  });
+</script>
+</body>
+</html>
